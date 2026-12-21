@@ -5,6 +5,7 @@ on:
     paths:
       - 'proof/**'
       - 'tools/optimal-table.bin'
+      - 'tools/load-table.js'
       - 'tools/check-table.js'
       - 'tools/test-check-table.js'
       - '.github/workflows/proof.yml'

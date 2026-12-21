@@ -254,12 +254,16 @@ docs/plans/2026-10-27-optimal-table.md  implementation plan and results
 - [How the Yahtzee computer player works](pdfs/initial-implementation.pdf) —
   visual walkthrough of the turn solver and the pre-table engine.
 
+The first two quote the optimum as 254.143784, the Float32 table's own value. The
+proven figure is 254.143778.
+
 ## Development
 
 Node 18+ is enough; there are no npm dependencies.
 
 ```bash
 node tools/test-engine.js                    # 61 checks
+node tools/test-check-table.js               # tests for the proven-bounds check
 node tools/train.js --games=5000 --optimal   # exact-table self-play
 node tools/solve-optimal.js --official --workers=16  # benchmark check, no files
 node tools/solve-optimal.js --workers=16     # regenerate the shipped table
@@ -276,7 +280,9 @@ The table generator is deterministic. It writes `tools/optimal-table.bin` and
 `src/optimal-table.js` from the same Float32 array. `--official` runs the
 official-rules DP in Float64 and checks the published **254.5896** value;
 `--strict` records the narrower joker reading (**254.587729**), and
-`--max-pop=2` is a quick smoke run that writes nothing.
+`--max-pop=2` is a quick smoke run that writes nothing. After regenerating the
+table, compare it with the proven bounds as shown in
+[proof/README.md](proof/README.md#building-it).
 
 The trainer seeds its PRNG, so repeated runs with the same seed are
 reproducible. Without `--optimal` it evaluates the heuristic fallback. If you

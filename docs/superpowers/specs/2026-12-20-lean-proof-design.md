@@ -1,6 +1,7 @@
 # Lean proof of the optimal Yahtzee score: design
 
-Status: draft, waiting for Justin's approval. Nothing has been built.
+Status: approved by Justin and built. [proof/README.md](../../../proof/README.md)
+describes the finished proof.
 
 ## What this is
 

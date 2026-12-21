@@ -10,7 +10,7 @@ namespace Yahtzee
 
 open Compute
 
-theorem slot_lt {o u f : ℕ} (hv : Valid o u f) {o' u' f' : ℕ} 
+theorem slot_lt {o u f : ℕ} (hv : Valid o u f) {o' u' f' : ℕ}
     (h : o < o') : slot o u f < slot o' u' f' := by
   have h1 := hv.2.1
   have h2 := hv.2.2.1
