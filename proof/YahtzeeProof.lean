@@ -8,3 +8,4 @@ import YahtzeeProof.Small
 import YahtzeeProof.Bounds
 import YahtzeeProof.Run.Lower
 import YahtzeeProof.Run.Upper
+import YahtzeeProof.Result
