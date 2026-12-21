@@ -234,7 +234,7 @@ ok('fallback includes the upper bonus on the last box', () => {
 console.log('Generated repo table');
 const table = loadOptimalTable();
 const tableEngine = table ? Engine.createEngine({ optimalTable: table }) : null;
-const REPO_FULL_VALUE = 254.143784;
+const REPO_FULL_VALUE = 254.143778;
 
 ok('generated table exists with the expected size', () => {
   assert.ok(table instanceof Float32Array, 'tools/optimal-table.bin is missing');

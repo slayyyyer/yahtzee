@@ -9,7 +9,7 @@
  * The long-term value of the categories that are left over comes from a
  * precomputed exact table over (open boxes, upper total, Yahtzee-bonus flag).
  * tools/solve-optimal.js builds it by backward induction; under this game's
- * rules its full-card value is 254.143784.  The old heuristic value function
+ * rules its full-card value is 254.143778.  The old heuristic value function
  * remains as a fallback when the table has not been loaded.
  *
  * This file is a classic script (no ES modules) so index.html also works when
@@ -420,7 +420,7 @@
   // exact solo expectations, play thousands of seeded self-play games, blend
   // the observed category yields back in, repeat, and keep the best defender
   // against two independent seeds.  tools/tune.js then swept the bonus weight.
-  // This path averaged ~250 points; the exact table averages 254.143784.
+  // This path averaged ~250 points; the exact table averages 254.143778.
   const CALIBRATED_VALUES = [
     1.918,   // ones
     4.5365,  // twos
