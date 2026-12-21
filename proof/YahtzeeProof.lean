@@ -3,3 +3,8 @@ import YahtzeeProof.Strategy
 import YahtzeeProof.Optimal
 import YahtzeeProof.ReduceDice
 import YahtzeeProof.ReduceCard
+import YahtzeeProof.Entry
+import YahtzeeProof.Small
+import YahtzeeProof.Bounds
+import YahtzeeProof.Run.Lower
+import YahtzeeProof.Run.Upper

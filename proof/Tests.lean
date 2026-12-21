@@ -132,4 +132,60 @@ example : scoreFromCard (alwaysHold ∅) [] chanceCard = 35 / 2 := by
   simp only [scoreFrom_alwaysHold_succ _ _ _ 1, scoreFrom_alwaysHold_succ _ _ _ 0,
     scoreFrom_alwaysHold_zero, hu, mean_const, mean_sumOfDice]
 
+/-! ## One open box: exact answers -/
+
+open Compute
+
+example : bestFromCard (Card.onlyOpen {.chance}) = 70 / 3 := chance_only
+
+/-- Evaluate one box with compiled code. -/
+macro "one_box" i:num n:term : tactic => `(tactic|
+  (have h := oneBox_eq (i := $i) (N := $n) (by omega) (by native_decide) (by native_decide)
+   simp only [boxAt] at h
+   rw [h]
+   norm_num))
+
+example : bestFromCard (Card.onlyOpen {.ones}) = 455 / 216 := by one_box 0 (455 * 6 ^ 12)
+example : bestFromCard (Card.onlyOpen {.sixes}) = 455 / 36 := by one_box 5 (455 * 6 ^ 13)
+example : bestFromCard (Card.onlyOpen {.fullHouse}) = 11530925 / 1259712 := by
+  one_box 8 (11530925 * 6 ^ 15 / 1259712)
+example : bestFromCard (Card.onlyOpen {.largeStraight}) = 1598475995 / 153055008 := by
+  one_box 10 (1598475995 * 6 ^ 15 / 153055008)
+example : bestFromCard (Card.onlyOpen {.yahtzee}) = 8697425 / 3779136 := by
+  one_box 11 (8697425 * 6 ^ 15 / 3779136)
+
+/-! ## Two open boxes: brackets -/
+
+theorem bracket {s : Finset Box} {o lo hi : ℕ} (hs : stateOf (Card.onlyOpen s) = stateAt o 0 0)
+    (hp : (Card.onlyOpen s).points = 0) (hv : Valid o 0 0) (hn : slot o 0 0 < 2 ^ 20)
+    (hlo : (build .down (2 ^ 27) (2 ^ 20))[slot o 0 0]! = lo)
+    (hhi : (build .up (2 ^ 27) (2 ^ 20))[slot o 0 0]! = hi) :
+    (lo : ℚ) / 2 ^ 27 ≤ bestFromCard (Card.onlyOpen s) ∧
+      bestFromCard (Card.onlyOpen s) ≤ hi / 2 ^ 27 := by
+  have h1 := build_down (scale := 2 ^ 27) hv hn
+  have h2 := build_up (scale := 2 ^ 27) hv hn
+  rw [hlo] at h1
+  rw [hhi] at h2
+  rw [bestFromCard_eq, hs, hp, div_le_iff₀ (by norm_num), le_div_iff₀ (by norm_num)]
+  push_cast at *
+  constructor <;> linarith
+
+example : 26.45931463 < bestFromCard (Card.onlyOpen {.ones, .chance}) ∧
+    bestFromCard (Card.onlyOpen {.ones, .chance}) < 26.45931467 := by
+  have h := bracket (s := {.ones, .chance}) (o := 4097)
+    (by simp only [stateOf, stateAt, State.mk.injEq]; decide) (by decide)
+    ⟨by omega, by omega, by omega, by decide⟩ (by decide)
+    (readings_eq lower_readings).2.1 (readings_eq upper_readings).2.1
+  norm_num at h ⊢
+  constructor <;> linarith [h.1, h.2]
+
+example : 27.33755842 < bestFromCard (Card.onlyOpen {.yahtzee, .chance}) ∧
+    bestFromCard (Card.onlyOpen {.yahtzee, .chance}) < 27.33755847 := by
+  have h := bracket (s := {.yahtzee, .chance}) (o := 6144)
+    (by simp only [stateOf, stateAt, State.mk.injEq]; decide) (by decide)
+    ⟨by omega, by omega, by omega, by decide⟩ (by decide)
+    (readings_eq lower_readings).2.2 (readings_eq upper_readings).2.2
+  norm_num at h ⊢
+  constructor <;> linarith [h.1, h.2]
+
 end Yahtzee.Tests
