@@ -23,7 +23,9 @@ theorem some_strategy_reaches : ∃ σ : Strategy, 34110600494 / 2 ^ 27 ≤ expe
 - **Lean's compiler.** It runs the two big calculations in `YahtzeeProof/Run/`. Everything else is
   checked by the kernel alone.
 
-`CheckAxioms.lean` fails if the results come to depend on anything else.
+`CheckAxioms.lean` fails if a result changes, if it comes to depend on any other axiom, or if code in
+the proof tells the compiler to run something other than its own definition. It catches accidents;
+someone who edits the check itself can still defeat it.
 
 ## What it does not cover
 
@@ -79,3 +81,9 @@ The +100 bonus for an extra Yahtzee was removed in two scratch copies on 2026-12
   matches the game.
 - **From `YahtzeeCompute.lean` only:** the build stops in `Entry.lean`, and Lean also reports that
   both calculated results are false.
+
+`CheckAxioms.lean` was tested the same way on three more copies, and it rejected each one:
+
+- `Run/Upper.lean` states its result as an axiom instead of calculating it.
+- `YahtzeeCompute.lean` uses `implemented_by` to return the expected numbers.
+- `optimum_to_six_places` is weakened to "between 254 and 255".
