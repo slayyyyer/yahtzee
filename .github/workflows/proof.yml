@@ -1,0 +1,49 @@
+name: Lean proof
+
+on:
+  push:
+    paths:
+      - 'proof/**'
+      - 'tools/optimal-table.bin'
+      - 'tools/load-table.js'
+      - 'tools/check-table.js'
+      - 'tools/test-check-table.js'
+      - '.github/workflows/proof.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    name: Lean proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+      - name: Test the table check
+        run: node tools/test-check-table.js
+      - name: Build the proof and its worked examples
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proof
+          use-mathlib-cache: true
+          build: true
+          build-args: bounds YahtzeeProof Tests
+          test: false
+          lint: false
+      - name: Check what the results rest on
+        working-directory: proof
+        run: lake env lean CheckAxioms.lean
+      - name: Export both bounds
+        working-directory: proof
+        run: |
+          lake exe bounds down --export .lake/lower.bin
+          lake exe bounds up --export .lake/upper.bin
+      - name: Check the shipped table
+        run: node tools/check-table.js --lower=proof/.lake/lower.bin --upper=proof/.lake/upper.bin

@@ -1,0 +1,26 @@
+name = "yahtzee-proof"
+defaultTargets = ["YahtzeeCompute", "bounds", "YahtzeeProof", "Tests"]
+# Mathlib uses Lean's newer module headers. Plain imports are fine here.
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+# The bounds arithmetic. It imports nothing outside Lean core and is compiled to
+# native code, so `native_decide` can run it at full speed.
+[[lean_lib]]
+name = "YahtzeeCompute"
+precompileModules = true
+
+[[lean_lib]]
+name = "YahtzeeProof"
+
+# Worked examples with known answers.
+[[lean_lib]]
+name = "Tests"
+
+[[lean_exe]]
+name = "bounds"
+root = "Main"

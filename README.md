@@ -4,7 +4,7 @@ A one-player, browser-only Yahtzee game. You play against a computer that does
 not rely on canned rules of thumb: for every turn it enumerates every possible
 continuation, values every hold exactly, and values the rest of the game with a
 precomputed exact table. Under this game's rules the optimal expected score is
-**254.143784**. In the final two rounds the computer switches to **Match-W**,
+**254.143778**. In the final two rounds the computer switches to **Match-W**,
 trading some average score for a higher chance of winning the match.
 
 ## Play
@@ -74,9 +74,10 @@ That value is precomputed offline. The state is:
 
 `W(B, u, y)` is the expected score from the start of a turn. The generator
 works backwards by popcount, solving every turn exactly and looking up the
-already-computed states with one fewer box. There are 786,432 reachable states
+already-computed states with one fewer box. There are 786,432 valid states
 in a 1,048,576-entry Float32 array (4 MiB). Under this game's rules the empty
-card is worth **254.143784** expected points.
+card is worth **254.143778** expected points. (The table itself stores
+254.143784, because Float32 rounding builds up over 13 rounds.)
 
 The table ships in two forms:
 
@@ -91,6 +92,11 @@ values from policy iteration plus a logistic upper-bonus model (`tools/bonus.js`
 Brier 0.157 versus 0.209 for a normal model of the remaining upper score). The
 fallback is a safety net, not what the shipped game uses.
 
+The optimal expected score is proven in Lean to lie between 254.14377819 and
+254.14377846 for these rules. The proof trusts Lean's compiler for the final
+computation. It does not cover the JavaScript or Match-W; the shipped table is
+tested against the proven bounds. See [proof/README.md](proof/README.md).
+
 ### 3. Measured strength
 
 5,000 seeded self-play games with the exact table
@@ -101,7 +107,7 @@ fallback is a safety net, not what the shipped game uses.
 | mean final score | **254.16** |
 | standard deviation | 58.84 |
 | 95% confidence interval | ±1.63 |
-| exact expected value | 254.143784 |
+| exact expected value | 254.143778 |
 | upper bonus earned | 67.6% of games |
 | Yahtzee bonus points | 9.38 per game |
 
@@ -124,7 +130,7 @@ within 0.3 of 254.14, so the 45-game record was the noisy part.
 
 The official-rules benchmark is **254.5896** (Verhoeff). Official joker rules
 score an extra Yahtzee differently; this game deliberately uses the permissive
-rule documented below, so its exact value is 254.143784, not 254.5896. The
+rule documented below, so its exact value is 254.143778, not 254.5896. The
 generator's `--official` mode reproduces the benchmark independently:
 **254.589097**, within 0.0005.
 
@@ -228,9 +234,12 @@ tools/benchmark-matchw.js  hybrid Exact-W/Match-W player benchmark
 tools/benchmark-cpu-matchw.js  CPU-role Match-W head-to-head benchmark
 tools/compare-matchw.js  exact paired policy comparison on late-game states
 tools/render-cpu-matchw-charts.js  CPU Match-W SVG chart generator
+tools/check-table.js  compares the shipped table with the proven bounds
+tools/test-check-table.js  tests for that comparison
 tools/tune.js         grid sweep for the fallback weights
 tools/bonus.js        fits the fallback upper-bonus model
 tools/bonus-model.json  the fitted coefficients (also baked into engine.js)
+proof/                Lean proof of the optimal expected score
 docs/plans/2026-10-27-optimal-table.md  implementation plan and results
 ```
 
@@ -241,9 +250,12 @@ docs/plans/2026-10-27-optimal-table.md  implementation plan and results
   two-card match state space, and the sample sizes needed to detect the
   endgame gain.
 - [Perfect play in the Yahtzee engine](pdfs/yahtzee-perfect-play.pdf) — how the
-  exact table is generated and why this repo's optimum is 254.143784.
+  exact table is generated and why this repo's optimum is 254.143778.
 - [How the Yahtzee computer player works](pdfs/initial-implementation.pdf) —
   visual walkthrough of the turn solver and the pre-table engine.
+
+The first two quote the optimum as 254.143784, the Float32 table's own value. The
+proven figure is 254.143778.
 
 ## Development
 
@@ -251,6 +263,7 @@ Node 18+ is enough; there are no npm dependencies.
 
 ```bash
 node tools/test-engine.js                    # 61 checks
+node tools/test-check-table.js               # tests for the proven-bounds check
 node tools/train.js --games=5000 --optimal   # exact-table self-play
 node tools/solve-optimal.js --official --workers=16  # benchmark check, no files
 node tools/solve-optimal.js --workers=16     # regenerate the shipped table
@@ -267,7 +280,9 @@ The table generator is deterministic. It writes `tools/optimal-table.bin` and
 `src/optimal-table.js` from the same Float32 array. `--official` runs the
 official-rules DP in Float64 and checks the published **254.5896** value;
 `--strict` records the narrower joker reading (**254.587729**), and
-`--max-pop=2` is a quick smoke run that writes nothing.
+`--max-pop=2` is a quick smoke run that writes nothing. After regenerating the
+table, compare it with the proven bounds as shown in
+[proof/README.md](proof/README.md#building-it).
 
 The trainer seeds its PRNG, so repeated runs with the same seed are
 reproducible. Without `--optimal` it evaluates the heuristic fallback. If you
